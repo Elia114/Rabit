@@ -13,7 +13,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN: '51455977696'
-      APPS: RABIT-Cliente
+      APPS: RABIT-Repartidor
       TAG: demo-0.1.0
     steps:
       - run: |
