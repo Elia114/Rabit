@@ -1,0 +1,65 @@
+# APK de prueba. Firma de depuración: sirve para instalar a mano, no para Google Play.
+name: APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: ['apk-*']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: customer-mobile, name: RABIT-Cliente, package: pe.rabit.cliente }
+          - { app: courier-mobile, name: RABIT-Repartidor, package: pe.rabit.repartidor }
+    env:
+      # Clave pública y dirección del servidor: variables del repositorio, no secretos.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - name: Generar el proyecto de Android
+        working-directory: apps/${{ matrix.app }}
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar
+        working-directory: apps/${{ matrix.app }}/android
+        # arm para celulares; x86_64 para el emulador de la prueba.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64
+      - run: cp apps/${{ matrix.app }}/android/app/build/outputs/apk/release/app-release.apk ${{ matrix.name }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.apk
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instalar y abrir en un emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/smoke-apk.sh ${{ matrix.name }}.apk ${{ matrix.package }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-${{ matrix.name }}
+          path: smoke/

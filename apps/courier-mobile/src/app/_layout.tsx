@@ -31,7 +31,7 @@ export default function Layout() {
   if (!db) {
     return (
       <Screen title="rabit.">
-        <EmptyState title="Falta conectar el servidor" message="Copia .env.example a .env.local." />
+        <EmptyState title="Falta conectar el servidor" message="Esta versión de prueba todavía no tiene un servidor de RABIT en internet." />
       </Screen>
     );
   }
