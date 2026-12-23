@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chunkedStorage, createRabitClient, errorMessage } from '@rabit/api-client';
+import { chunkedStorage, createDemoDatabase, createRabitClient, errorMessage } from '@rabit/api-client';
 import { NEXT_STATUS, ORDER_STATUSES, ORDER_STATUS_LABELS, formatPEN } from '@rabit/types';
 import { colors, contrastRatio, orderStatusTone } from '@rabit/ui';
 import { addressSchema, payoutSchema, peruvianMobile, ruc, signUpSchema } from '@rabit/validation';
@@ -121,4 +121,19 @@ it('los errores se muestran en español y sin detalles internos', () => {
   expect(errorMessage({ code: 'PT409', message: 'Tienes un pedido en curso' })).toBe('Tienes un pedido en curso');
   expect(errorMessage({ code: '23505', message: 'duplicate key value' })).toMatch(/Algo salió mal/);
   expect(errorMessage(new TypeError('Failed to fetch'))).toMatch(/conexión/);
+});
+
+describe('modo de demostración', () => {
+  it('permite entrar, guardar direcciones y registrarse como repartidor sin servidor', async () => {
+    const db = createDemoDatabase();
+    await db.auth.signInWithPassword({ email: 'demo@rabit.test', password: 'cualquiera' });
+    expect((await db.from('merchants').select('name')).data?.length).toBeGreaterThan(0);
+    const point = { p_line: 'Av. Demo 1', p_district: 'Lima', p_lat: -12, p_lng: -77 };
+    await db.rpc('save_address', { ...point, p_label: 'Trabajo', p_is_default: true });
+    const defaults = await db.from('addresses').select('label').eq('is_default', true);
+    expect(defaults.data).toMatchObject([{ label: 'Trabajo' }]);
+    await db.rpc('register_courier',
+      { p_document_type: 'DNI', p_document_number: '12345678', p_vehicle_type: 'bicycle' });
+    expect((await db.from('couriers').select('status').single()).data).toMatchObject({ status: 'pending' });
+  });
 });

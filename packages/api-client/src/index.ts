@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient, type SupabaseClientOptions } from '@
 import type { Database } from '@rabit/types/database';
 import type { OrderStatus } from '@rabit/types';
 
+export * from './demo';
 export * from './storage';
 
 export type RabitDatabase = SupabaseClient<Database>;
