@@ -23,6 +23,6 @@ jobs:
             zip -qr "prueba-$app.zip" "prueba-$app"
           done
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease \
-            --target 6e6f927 --title 'RABIT 0.1.0 · Demostración para Android' \
+            --target 6e6f927815c49c95dcfcebfc43b955cba9d9511a --title 'RABIT 0.1.0 · Demostración para Android' \
             --notes 'APK de demostración con datos de ejemplo. No usa un servidor ni guarda información.'
           gh release upload "$TAG" *.apk prueba-*.zip --clobber
