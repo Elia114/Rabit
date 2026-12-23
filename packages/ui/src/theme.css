@@ -1,0 +1,11 @@
+/* Tema de Tailwind para los paneles web. Debe coincidir con tokens.ts (hay una prueba). */
+@theme {
+  --color-primary: #FF7418;
+  --color-primary-text: #B34700;
+  --color-ink: #232323;
+  --color-muted: #5F5F5F;
+  --color-tint: #FFF1E5;
+  --color-border: #E6E1DC;
+  --color-success: #0B6B3A;
+  --color-danger: #B3261E;
+}

@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "RABIT",
+    "slug": "rabit-cliente",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "rabit-cliente",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "pe.rabit.cliente",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "pe.rabit.cliente",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFF1E5"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#FFFFFF",
+          "imageWidth": 220
+        }
+      ]
+    ]
+  }
+}

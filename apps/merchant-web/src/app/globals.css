@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@rabit/ui/theme.css';
+@source '../../../../packages/ui/src';
+
+body {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  color: var(--color-ink);
+  background: #fff;
+}

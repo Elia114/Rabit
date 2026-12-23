@@ -1,0 +1,35 @@
+{
+  "name": "rabit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RABIT: plataforma integral de delivery",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "customer": "npm run start -w customer-mobile",
+    "courier": "npm run start -w courier-mobile",
+    "merchant": "npm run dev -w merchant-web",
+    "admin": "npm run dev -w admin-web",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > packages/types/src/database.ts",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "build:web": "npm run build -w merchant-web -w admin-web"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "supabase": "3.8.0",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}
