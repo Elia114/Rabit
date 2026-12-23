@@ -50,6 +50,8 @@ asignaciones se calculan o validan en PostgreSQL. Una app modificada no puede al
 | Pago y pedido con estados separados | Un reembolso no altera la historia logística del pedido. |
 | Datos personales en tablas aparte | El negocio no recibe la dirección del cliente; el repartidor deja de verla al entregar. |
 | Texto oscuro sobre el naranja #FF7418 | El texto blanco no alcanza el contraste mínimo de accesibilidad (4.5:1). |
+| Paneles web con sesión en el navegador | Todo permiso se aplica en la base; no hace falta un servidor intermedio. |
+| Código por correo en lugar de enlace | Funciona igual en las apps y en la web, sin configurar enlaces profundos. |
 
 **Por decidir:** el proveedor de mapas (Google Maps o Mapbox, fase 3) y la pasarela de pago (fase 4).
 Ambos quedarán detrás de un adaptador para poder cambiarlos.

@@ -38,3 +38,48 @@ export const addressSchema = z.object({
 });
 
 export const deliveryCode = z.string().regex(/^\d{4}$/, 'El código tiene 4 dígitos');
+
+export const profileSchema = z.object({
+  fullName: signUpSchema.shape.fullName,
+  phone: peruvianMobile,
+});
+export const emailCode = z.string().trim().regex(/^\d{6}$/, 'El código tiene 6 dígitos');
+export const passwordSchema = signUpSchema.shape.password;
+
+export const courierSchema = z
+  .object({
+    documentType: z.enum(['DNI', 'CE', 'PASSPORT']),
+    documentNumber: z.string().trim(),
+    vehicle: z.enum(['walking', 'bicycle', 'motorcycle', 'car']),
+    plate: z.string().trim(),
+  })
+  .superRefine((value, context) => {
+    const pattern = value.documentType === 'DNI' ? /^\d{8}$/ : /^[A-Za-z0-9]{6,15}$/;
+    if (!pattern.test(value.documentNumber)) {
+      context.addIssue({
+        code: 'custom', path: ['documentNumber'], message: 'Revisa el número de documento',
+      });
+    }
+    if (['motorcycle', 'car'].includes(value.vehicle) && !value.plate) {
+      context.addIssue({ code: 'custom', path: ['plate'], message: 'Ingresa la placa' });
+    }
+  });
+
+export const merchantSchema = z.object({
+  name: z.string().trim().min(2, 'Ingresa el nombre del negocio').max(120),
+  categoryId: z.uuid('Elige una categoría'),
+  legalName: z.string().trim().min(3, 'Ingresa la razón social').max(200),
+  ruc,
+  phone: peruvianMobile,
+  line: addressSchema.shape.line,
+  district: addressSchema.shape.district,
+  lat: z.coerce.number('Ingresa la latitud').min(-18.4, 'Fuera del Perú').max(0.1, 'Fuera del Perú'),
+  lng: z.coerce.number('Ingresa la longitud').min(-81.4, 'Fuera del Perú').max(-68.6, 'Fuera del Perú'),
+});
+
+/** Primer mensaje de error por campo, listo para mostrarse junto a cada entrada. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const issue of error.issues) result[String(issue.path[0] ?? '')] ??= issue.message;
+  return result;
+}

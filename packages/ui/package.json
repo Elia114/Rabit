@@ -7,13 +7,18 @@
     ".": "./src/index.ts",
     "./native": "./src/native.tsx",
     "./web": "./src/web.tsx",
-    "./theme.css": "./src/theme.css"
+    "./theme.css": "./src/theme.css",
+    "./auth": "./src/auth.tsx",
+    "./native-auth": "./src/native-auth.tsx",
+    "./web-auth": "./src/web-auth.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@rabit/types": "*"
+    "@rabit/types": "*",
+    "@rabit/api-client": "*",
+    "@rabit/validation": "*"
   },
   "peerDependencies": {
     "react": "*"

@@ -31,6 +31,13 @@
           "backgroundColor": "#FFFFFF",
           "imageWidth": 220
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "RABIT usa tu ubicación para marcar tu dirección de entrega."
+        }
       ]
     ]
   }

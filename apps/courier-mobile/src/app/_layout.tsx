@@ -5,6 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useEffect } from 'react';
 import { colors } from '@rabit/ui';
+import { AuthProvider } from '@rabit/ui/auth';
+import { EmptyState } from '@rabit/ui/native';
+import { db } from '../db';
+import { Screen } from '../screen';
+import { SignInGate } from '../sign-in';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -23,27 +28,37 @@ export default function Layout() {
   }, [ready]);
   if (!ready) return null;
 
+  if (!db) {
+    return (
+      <Screen title="rabit.">
+        <EmptyState title="Falta conectar el servidor" message="Copia .env.example a .env.local." />
+      </Screen>
+    );
+  }
+
   return (
-    <>
+    <AuthProvider db={db}>
       <StatusBar style="dark" />
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: colors.primaryText,
-          tabBarInactiveTintColor: colors.muted,
-        }}
-      >
-        {tabs.map(({ name, title, icon }) => (
-          <Tabs.Screen
-            key={name}
-            name={name}
-            options={{
-              title,
-              tabBarIcon: ({ color }) => <SymbolView name={icon} tintColor={color} size={24} />,
-            }}
-          />
-        ))}
-      </Tabs>
-    </>
+      <SignInGate>
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            tabBarActiveTintColor: colors.primaryText,
+            tabBarInactiveTintColor: colors.muted,
+          }}
+        >
+          {tabs.map(({ name, title, icon }) => (
+            <Tabs.Screen
+              key={name}
+              name={name}
+              options={{
+                title,
+                tabBarIcon: ({ color }) => <SymbolView name={icon} tintColor={color} size={24} />,
+              }}
+            />
+          ))}
+        </Tabs>
+      </SignInGate>
+    </AuthProvider>
   );
 }

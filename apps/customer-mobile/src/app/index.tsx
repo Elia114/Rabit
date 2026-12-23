@@ -1,22 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, space } from '@rabit/ui';
+import { useAuth } from '@rabit/ui/auth';
 import { Button, EmptyState } from '@rabit/ui/native';
-import { db } from '../db';
 import { Screen } from '../screen';
 
 type Merchant = { id: string; name: string; description: string };
 type State =
   | { kind: 'loading' }
   | { kind: 'error' }
-  | { kind: 'unconfigured' }
   | { kind: 'ready'; merchants: Merchant[] };
 
 export default function Home() {
+  const { db } = useAuth();
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   const load = useCallback(async () => {
-    if (!db) return setState({ kind: 'unconfigured' });
     setState({ kind: 'loading' });
     const { data, error } = await db
       .from('merchants')
@@ -24,7 +23,7 @@ export default function Home() {
       .order('name')
       .limit(20);
     setState(error ? { kind: 'error' } : { kind: 'ready', merchants: data });
-  }, []);
+  }, [db]);
 
   useEffect(() => {
     void load();
@@ -40,9 +39,6 @@ export default function Home() {
       </Text>
       {state.kind === 'loading' && (
         <ActivityIndicator accessibilityLabel="Cargando" color={colors.primary} size="large" />
-      )}
-      {state.kind === 'unconfigured' && (
-        <EmptyState title="Falta conectar el servidor" message="Copia .env.example a .env.local." />
       )}
       {state.kind === 'error' && (
         <EmptyState title="No pudimos cargar los negocios" message="Revisa tu conexión.">

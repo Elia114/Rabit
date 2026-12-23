@@ -1,33 +1,15 @@
 import Image from 'next/image';
-import { EmptyState } from '@rabit/ui/web';
-
-const sections: { name: string; detail: string; phase: number }[] = [
-  { name: 'Usuarios', detail: 'Clientes, repartidores, negocios y roles', phase: 1 },
-  { name: 'Pedidos', detail: 'Supervisión, cancelaciones y reclamos', phase: 2 },
-  { name: 'Reparto', detail: 'Mapa y asignación de repartidores', phase: 3 },
-  { name: 'Pagos', detail: 'Conciliación y reembolsos', phase: 4 },
-  { name: 'Finanzas', detail: 'Comisiones, tarifas y liquidaciones', phase: 5 },
-  { name: 'Indicadores', detail: 'Ventas, tiempos, cancelaciones y retención', phase: 5 },
-];
+import { AdminPanel } from '../admin-panel';
 
 export default function Home() {
   return (
     <div className="mx-auto max-w-5xl p-6">
-      <header className="flex items-center gap-4 border-b border-border pb-4">
+      <header className="mb-6 flex items-center gap-4 border-b border-border pb-4">
         <Image src="/rabit-mark.svg" alt="" width={56} height={56} unoptimized />
         <h1 className="text-2xl font-bold">RABIT Admin</h1>
       </header>
-      <main className="mt-6 space-y-6">
-        <EmptyState title="Panel en construcción" message="Estas son las secciones previstas y la fase en la que se entregan." />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sections.map((section) => (
-            <li key={section.name} className="rounded-2xl border border-border p-5">
-              <h2 className="font-bold">{section.name}</h2>
-              <p className="mt-1 text-sm text-muted">{section.detail}</p>
-              <p className="mt-3 text-sm font-semibold text-primary-text">Fase {section.phase}</p>
-            </li>
-          ))}
-        </ul>
+      <main>
+        <AdminPanel />
       </main>
     </div>
   );

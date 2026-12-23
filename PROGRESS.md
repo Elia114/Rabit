@@ -27,12 +27,41 @@ Sin verificar:
 - [ ] Supabase en la nube, Vercel, pagos, mapas, SMS y notificaciones
 
 Limitaciones actuales:
-- Las apps son estructuras navegables. Solo Inicio de Cliente lee datos reales.
 - El flujo de pedido se prueba por la API; los pedidos y la asignación se crean con SQL de prueba.
 - Las tarifas y comisiones cargadas son ejemplos editables, no valores comerciales acordados.
 
-## Siguiente: Fase 1 · Cuentas
-- [ ] Registro, ingreso, verificación y recuperación de contraseña
-- [ ] Perfil, direcciones y eliminación de cuenta
-- [ ] Alta de negocios y repartidores con documentos
-- [ ] Validación, roles y suspensión en Admin
+## Fase 1 · Cuentas (23-12-2026)
+
+Completado:
+- [x] Registro, ingreso, verificación y recuperación de contraseña por código de correo
+- [x] Perfil, direcciones y eliminación de cuenta en Cliente
+- [x] Alta de repartidores y negocios con documentos privados
+- [x] Revisión de documentos, aprobación, roles y suspensión en Admin
+
+Verificado contra Supabase local:
+
+| Comprobación | Resultado |
+|---|---|
+| Tipos de TypeScript | Sin errores |
+| Pruebas unitarias | 23 de 23 |
+| Pruebas de integración y permisos | 44 de 44 |
+| Recorridos en navegador de las cuatro apps | 5 de 5 |
+| Paquete de Cliente (Android) y Repartidor (iOS) | Correcto |
+
+Los recorridos usan la versión web de las apps móviles. Cámara, GPS, almacén seguro y selector de
+fotos reales siguen sin probarse en un celular.
+
+Pendiente de esta fase:
+- [ ] Verificar el celular por SMS e ingresar con él: requiere un proveedor de SMS
+- [ ] Ingreso con Google: requiere credenciales de Google
+- [ ] Envío real de correos: requiere un servidor SMTP
+- [ ] Marcar la dirección en un mapa (fase 3); por ahora solo se usa el GPS
+- [ ] Borrar de Storage los archivos de cuentas eliminadas (quedan anotados en `file_deletions`)
+- [ ] Foto de perfil y medio de liquidación del repartidor
+- [ ] Horarios, logo, portada y más sucursales del negocio (se harán con el catálogo, fase 2)
+
+## Siguiente: Fase 2 · Pedidos
+- [ ] Catálogo, inventario, horarios y sucursales en Negocios
+- [ ] Búsqueda y establecimientos cercanos
+- [ ] Carrito, cotización y cupones calculados en el servidor
+- [ ] Crear pedido en efectivo y recibirlo en Negocios en tiempo real

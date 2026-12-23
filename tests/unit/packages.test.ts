@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createRabitClient } from '@rabit/api-client';
+import { chunkedStorage, createRabitClient, errorMessage } from '@rabit/api-client';
 import { NEXT_STATUS, ORDER_STATUSES, ORDER_STATUS_LABELS, formatPEN } from '@rabit/types';
 import { colors, contrastRatio, orderStatusTone } from '@rabit/ui';
 import { addressSchema, peruvianMobile, ruc, signUpSchema } from '@rabit/validation';
@@ -72,4 +72,41 @@ describe('diseño', () => {
 
 it('el cliente rechaza una clave secreta', () => {
   expect(() => createRabitClient('http://localhost', 'sb_secret_x')).toThrow(/secreta/);
+});
+
+describe('sesión en el celular', () => {
+  const memory = () => {
+    const data = new Map<string, string>();
+    return {
+      data,
+      getItemAsync: async (key: string) => data.get(key) ?? null,
+      setItemAsync: async (key: string, value: string) => void data.set(key, value),
+      deleteItemAsync: async (key: string) => void data.delete(key),
+    };
+  };
+  it('guarda sesiones largas por partes y no deja restos', async () => {
+    const store = memory();
+    const storage = chunkedStorage(store);
+    const long = 'x'.repeat(5000);
+    await storage.setItem('sesion', long);
+    expect(await storage.getItem('sesion')).toBe(long);
+    expect(Math.max(...[...store.data.values()].map((v) => v.length))).toBeLessThanOrEqual(1800);
+    await storage.setItem('sesion', 'corta');
+    expect(await storage.getItem('sesion')).toBe('corta');
+    await storage.removeItem('sesion');
+    expect(store.data.size).toBe(0);
+  });
+  it('trata una sesión incompleta como inexistente', async () => {
+    const store = memory();
+    const storage = chunkedStorage(store);
+    await storage.setItem('sesion', 'x'.repeat(5000));
+    store.data.delete('sesion.1');
+    expect(await storage.getItem('sesion')).toBeNull();
+  });
+});
+
+it('los errores se muestran en español y sin detalles internos', () => {
+  expect(errorMessage({ code: 'PT409', message: 'Tienes un pedido en curso' })).toBe('Tienes un pedido en curso');
+  expect(errorMessage({ code: '23505', message: 'duplicate key value' })).toMatch(/Algo salió mal/);
+  expect(errorMessage(new TypeError('Failed to fetch'))).toMatch(/conexión/);
 });

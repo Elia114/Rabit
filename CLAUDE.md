@@ -26,3 +26,6 @@ e identificadores en inglés.
 
 ## Verificar
 `npm run typecheck && npm test && npm run test:integration && npm run build:web`
+
+Recorridos: `npm run build:mobile-web && npm run test:e2e`. Si cambian las apps, recompilar antes.
+`CHROMIUM_PATH` permite usar un Chromium ya instalado.

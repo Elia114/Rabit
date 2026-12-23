@@ -9,7 +9,7 @@ const status = JSON.parse(
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   }),
-) as { API_URL: string; DB_URL: string; PUBLISHABLE_KEY: string };
+) as { API_URL: string; DB_URL: string; PUBLISHABLE_KEY: string; MAILPIT_URL: string };
 
 for (const url of [status.API_URL, status.DB_URL]) {
   if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) {
@@ -90,4 +90,41 @@ export async function assignCourier(orderId: string, courierId = ids.courier) {
 export async function one<T>(query: string, params: unknown[] = []): Promise<T> {
   const { rows } = await sql.query(query, params);
   return rows[0] as T;
+}
+
+/** Código de 6 dígitos del último correo recibido en el buzón local de pruebas. */
+export async function emailCode(email: string): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const query = encodeURIComponent(`to:"${email}"`);
+    const response = await fetch(`${status.MAILPIT_URL}/api/v1/search?query=${query}&limit=1`);
+    const { messages } = (await response.json()) as { messages: { ID: string }[] };
+    if (messages[0]) {
+      const mail = await fetch(`${status.MAILPIT_URL}/api/v1/message/${messages[0].ID}`);
+      const { HTML } = (await mail.json()) as { HTML: string };
+      const code = />(\d{6})</.exec(HTML)?.[1];
+      if (code) return code;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`No llegó ningún código a ${email}`);
+}
+
+export async function clearMail(email: string) {
+  const query = encodeURIComponent(`to:"${email}"`);
+  await fetch(`${status.MAILPIT_URL}/api/v1/search?query=${query}`, { method: 'DELETE' });
+}
+
+/** Crea una cuenta como lo hace la app: registro, código del correo y sesión. */
+export async function newAccount(name = 'Persona Nueva') {
+  const db = anonymous();
+  const email = `prueba-${randomUUID()}@rabit.test`;
+  const { data, error } = await db.auth.signUp({
+    email,
+    password: 'RabitDemo2026!',
+    options: { data: { full_name: name, contact_phone: '+51987654321', role: 'admin' } },
+  });
+  if (error) throw error;
+  const verified = await db.auth.verifyOtp({ email, token: await emailCode(email), type: 'email' });
+  if (verified.error) throw verified.error;
+  return { db, email, id: data.user!.id };
 }

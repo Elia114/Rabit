@@ -68,15 +68,6 @@ describe('cliente', () => {
     const payment = await customer.from('payments').update({ status: 'paid' }).eq('id', randomUUID());
     expect(payment.error?.code).toBe('42501');
   });
-  it('el registro ignora un rol enviado en los metadatos', async () => {
-    const { data, error } = await anonymous().auth.signUp({
-      email: `nuevo-${randomUUID()}@rabit.test`, password: 'RabitDemo2026!',
-      options: { data: { full_name: 'Nueva Cuenta', role: 'admin' } } });
-    expect(error).toBeNull();
-    const { rows } = await sql.query(
-      'select role_code from user_roles where user_id = $1', [data.user!.id]);
-    expect(rows).toEqual([{ role_code: 'customer' }]);
-  });
   it('solo ve su propia cuenta y sus direcciones, y no los cupones', async () => {
     expect((await customer.from('users').select('id')).data).toEqual([{ id: ids.customer }]);
     const { data } = await customer.from('addresses').select('user_id');

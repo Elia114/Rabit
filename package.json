@@ -3,8 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "description": "RABIT: plataforma integral de delivery",
-  "engines": { "node": ">=22.12" },
-  "workspaces": ["apps/*", "packages/*"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "customer": "npm run start -w customer-mobile",
     "courier": "npm run start -w courier-mobile",
@@ -17,13 +22,17 @@
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "build:web": "npm run build -w merchant-web -w admin-web"
+    "build:web": "npm run build -w merchant-web -w admin-web",
+    "build:mobile-web": "npm run bundle:web -w customer-mobile -w courier-mobile",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@supabase/supabase-js": "2.121.0",
     "@types/node": "^22.0.0",
     "@types/pg": "8.23.1",
     "pg": "8.23.1",
+    "serve": "14.2.8",
     "supabase": "3.8.0",
     "typescript": "~6.0.3",
     "vitest": "5.1.2"

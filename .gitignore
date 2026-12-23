@@ -17,3 +17,6 @@ expo-env.d.ts
 *.mobileprovision
 /android
 /ios
+dist-web/
+test-results/
+playwright-report/

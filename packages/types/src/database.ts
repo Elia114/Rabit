@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "addresses": {
                   Row: {
-                    "city": string,"created_at": string,"district": string,"id": string,"is_default": boolean,"label": string,"line": string,"location": unknown,"reference": string | null,"updated_at": string,"user_id": string
+                    "city": string,"created_at": string,"district": string,"id": string,"is_default": boolean,"label": string,"lat": number | null,"line": string,"lng": number | null,"location": unknown,"reference": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string,"created_at"?: string,"district": string,"id"?: string,"is_default"?: boolean,"label"?: string,"line": string,"location": unknown,"reference"?: string | null,"updated_at"?: string,"user_id": string
+                    "city"?: string,"created_at"?: string,"district": string,"id"?: string,"is_default"?: boolean,"label"?: string,"lat"?: never,"line": string,"lng"?: never,"location": unknown,"reference"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "city"?: string,"created_at"?: string,"district"?: string,"id"?: string,"is_default"?: boolean,"label"?: string,"line"?: string,"location"?: unknown,"reference"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "city"?: string,"created_at"?: string,"district"?: string,"id"?: string,"is_default"?: boolean,"label"?: string,"lat"?: never,"line"?: string,"lng"?: never,"location"?: unknown,"reference"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -261,14 +261,14 @@ isOneToOne: false
                   ]
                 },"couriers": {
                   Row: {
-                    "created_at": string,"document_number": string,"document_type": string,"photo_path": string | null,"status": Database["public"]['Enums']["review_status"],"updated_at": string,"user_id": string,"vehicle_plate": string | null,"vehicle_type": Database["public"]['Enums']["vehicle_type"],"zone_id": string | null
+                    "created_at": string,"document_number": string,"document_type": string,"photo_path": string | null,"review_note": string | null,"status": Database["public"]['Enums']["review_status"],"updated_at": string,"user_id": string,"vehicle_plate": string | null,"vehicle_type": Database["public"]['Enums']["vehicle_type"],"zone_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"document_number": string,"document_type"?: string,"photo_path"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string,"user_id": string,"vehicle_plate"?: string | null,"vehicle_type": Database["public"]['Enums']["vehicle_type"],"zone_id"?: string | null
+                    "created_at"?: string,"document_number": string,"document_type"?: string,"photo_path"?: string | null,"review_note"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string,"user_id": string,"vehicle_plate"?: string | null,"vehicle_type": Database["public"]['Enums']["vehicle_type"],"zone_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"document_number"?: string,"document_type"?: string,"photo_path"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string,"user_id"?: string,"vehicle_plate"?: string | null,"vehicle_type"?: Database["public"]['Enums']["vehicle_type"],"zone_id"?: string | null
+                    "created_at"?: string,"document_number"?: string,"document_type"?: string,"photo_path"?: string | null,"review_note"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string,"user_id"?: string,"vehicle_plate"?: string | null,"vehicle_type"?: Database["public"]['Enums']["vehicle_type"],"zone_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -423,6 +423,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"file_deletions": {
+                  Row: {
+                    "bucket_id": string,"deleted_at": string | null,"id": number,"path": string,"requested_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket_id": string,"deleted_at"?: string | null,"id"?: never,"path": string,"requested_at"?: string
+                  }
+                  Update: {
+                    "bucket_id"?: string,"deleted_at"?: string | null,"id"?: never,"path"?: string,"requested_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"inventory": {
                   Row: {
                     "branch_id": string,"id": string,"is_available": boolean,"merchant_id": string,"product_id": string,"quantity": number | null,"updated_at": string,"variant_id": string | null
@@ -483,14 +497,14 @@ isOneToOne: false
                   ]
                 },"merchant_branches": {
                   Row: {
-                    "accepts_orders": boolean,"address_line": string,"city": string,"created_at": string,"delivery_radius_m": number,"district": string,"id": string,"is_active": boolean,"location": unknown,"merchant_id": string,"name": string,"phone": string | null,"prep_time_min": number,"updated_at": string
+                    "accepts_orders": boolean,"address_line": string,"city": string,"created_at": string,"delivery_radius_m": number,"district": string,"id": string,"is_active": boolean,"lat": number | null,"lng": number | null,"location": unknown,"merchant_id": string,"name": string,"phone": string | null,"prep_time_min": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepts_orders"?: boolean,"address_line": string,"city"?: string,"created_at"?: string,"delivery_radius_m"?: number,"district": string,"id"?: string,"is_active"?: boolean,"location": unknown,"merchant_id": string,"name": string,"phone"?: string | null,"prep_time_min"?: number,"updated_at"?: string
+                    "accepts_orders"?: boolean,"address_line": string,"city"?: string,"created_at"?: string,"delivery_radius_m"?: number,"district": string,"id"?: string,"is_active"?: boolean,"lat"?: never,"lng"?: never,"location": unknown,"merchant_id": string,"name": string,"phone"?: string | null,"prep_time_min"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "accepts_orders"?: boolean,"address_line"?: string,"city"?: string,"created_at"?: string,"delivery_radius_m"?: number,"district"?: string,"id"?: string,"is_active"?: boolean,"location"?: unknown,"merchant_id"?: string,"name"?: string,"phone"?: string | null,"prep_time_min"?: number,"updated_at"?: string
+                    "accepts_orders"?: boolean,"address_line"?: string,"city"?: string,"created_at"?: string,"delivery_radius_m"?: number,"district"?: string,"id"?: string,"is_active"?: boolean,"lat"?: never,"lng"?: never,"location"?: unknown,"merchant_id"?: string,"name"?: string,"phone"?: string | null,"prep_time_min"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -523,14 +537,14 @@ isOneToOne: true
                   ]
                 },"merchant_documents": {
                   Row: {
-                    "created_at": string,"id": string,"kind": string,"merchant_id": string,"status": Database["public"]['Enums']["review_status"],"storage_path": string
+                    "created_at": string,"id": string,"kind": string,"merchant_id": string,"rejection_reason": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["review_status"],"storage_path": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind": string,"merchant_id": string,"status"?: Database["public"]['Enums']["review_status"],"storage_path": string
+                    "created_at"?: string,"id"?: string,"kind": string,"merchant_id": string,"rejection_reason"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"storage_path": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"merchant_id"?: string,"status"?: Database["public"]['Enums']["review_status"],"storage_path"?: string
+                    "created_at"?: string,"id"?: string,"kind"?: string,"merchant_id"?: string,"rejection_reason"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"storage_path"?: string
                   }
                   Relationships: [
                     {
@@ -538,6 +552,12 @@ isOneToOne: true
       columns: ["merchant_id"]
 isOneToOne: false
       referencedRelation: "merchants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "merchant_documents_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "users"
       referencedColumns: ["id"]
     }
                   ]
@@ -609,14 +629,14 @@ isOneToOne: false
                   ]
                 },"merchants": {
                   Row: {
-                    "category_id": string,"cover_path": string | null,"created_at": string,"description": string,"id": string,"logo_path": string | null,"name": string,"slug": string,"status": Database["public"]['Enums']["review_status"],"updated_at": string
+                    "category_id": string,"cover_path": string | null,"created_at": string,"description": string,"id": string,"logo_path": string | null,"name": string,"review_note": string | null,"slug": string,"status": Database["public"]['Enums']["review_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id": string,"cover_path"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"logo_path"?: string | null,"name": string,"slug": string,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string
+                    "category_id": string,"cover_path"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"logo_path"?: string | null,"name": string,"review_note"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string
                   }
                   Update: {
-                    "category_id"?: string,"cover_path"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string
+                    "category_id"?: string,"cover_path"?: string | null,"created_at"?: string,"description"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string,"review_note"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -965,14 +985,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"full_name": string,"locale": string,"marketing_opt_in": boolean,"updated_at": string,"user_id": string
+                    "avatar_path": string | null,"contact_phone": string | null,"created_at": string,"full_name": string,"locale": string,"marketing_opt_in": boolean,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"full_name"?: string,"locale"?: string,"marketing_opt_in"?: boolean,"updated_at"?: string,"user_id": string
+                    "avatar_path"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"full_name"?: string,"locale"?: string,"marketing_opt_in"?: boolean,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"full_name"?: string,"locale"?: string,"marketing_opt_in"?: boolean,"updated_at"?: string,"user_id"?: string
+                    "avatar_path"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"full_name"?: string,"locale"?: string,"marketing_opt_in"?: boolean,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1176,14 +1196,38 @@ isOneToOne: false
             "confirm_delivery":
 { Args: { "p_code": string,"p_order_id": string }; Returns: string
                            },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"delete_address":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"register_courier":
+{ Args: { "p_document_number": string,"p_document_type": string,"p_vehicle_plate"?: string,"p_vehicle_type": Database["public"]['Enums']["vehicle_type"] }; Returns: undefined
+                           },
+"register_merchant":
+{ Args: { "p_address_line": string,"p_category_id": string,"p_contact_phone": string,"p_description"?: string,"p_district": string,"p_lat": number,"p_legal_name": string,"p_lng": number,"p_name": string,"p_ruc": string }; Returns: string
+                           },
 "review_account":
-{ Args: { "p_id": string,"p_kind": string,"p_status": Database["public"]['Enums']["review_status"] }; Returns: undefined
+{ Args: { "p_id": string,"p_kind": string,"p_note"?: string,"p_status": Database["public"]['Enums']["review_status"] }; Returns: undefined
+                           },
+"review_document":
+{ Args: { "p_approved": boolean,"p_id": string,"p_kind": string,"p_reason"?: string }; Returns: undefined
+                           },
+"save_address":
+{ Args: { "p_district": string,"p_id"?: string,"p_is_default"?: boolean,"p_label": string,"p_lat": number,"p_line": string,"p_lng": number,"p_reference"?: string }; Returns: string
                            },
 "set_user_role":
 { Args: { "p_granted": boolean,"p_role": string,"p_user": string }; Returns: undefined
                            },
 "set_user_status":
 { Args: { "p_status": Database["public"]['Enums']["account_status"],"p_user": string }; Returns: undefined
+                           },
+"submit_courier_document":
+{ Args: { "p_kind": string,"p_path": string }; Returns: string
+                           },
+"submit_merchant_document":
+{ Args: { "p_kind": string,"p_merchant_id": string,"p_path": string }; Returns: string
                            },
 "transition_order":
 { Args: { "p_order_id": string,"p_reason"?: string,"p_to": Database["public"]['Enums']["order_status"] }; Returns: {

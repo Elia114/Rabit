@@ -5,7 +5,7 @@
 **Pídelo. RABIT te lo lleva.** Plataforma de delivery para el Perú: apps de Cliente y Repartidor, y
 paneles de Negocios y Administración sobre un mismo backend.
 
-Estado: **fase 0 (base)**. Todavía no se pueden hacer pedidos desde las apps. Ver
+Estado: **fase 1 (cuentas)**. Todavía no se pueden hacer pedidos desde las apps. Ver
 [PROGRESS.md](PROGRESS.md).
 
 ## Instalación
@@ -18,8 +18,10 @@ npm run db:start     # Supabase local; muestra la URL y la clave pública
 npm run db:reset     # Migraciones y datos de demostración
 ```
 
-Copia las variables de [.env.example](.env.example) en `apps/customer-mobile/.env.local` y completa
-la clave pública (`sb_publishable_...`).
+Crea un `.env.local` en cada carpeta de `apps/` con las variables que indica
+[.env.example](.env.example) y completa la clave pública (`sb_publishable_...`).
+
+Los correos de prueba, con sus códigos, llegan a http://127.0.0.1:54324.
 
 | Comando | Abre |
 |---|---|
@@ -34,12 +36,27 @@ la clave pública (`sb_publishable_...`).
 npm run typecheck
 npm test                    # Unitarias
 npm run test:integration    # Requiere Supabase local con db:reset
+
+npx playwright install chromium
+npm run build:web && npm run build:mobile-web
+npm run test:e2e            # Recorridos en el navegador
 ```
 
 ## Cuentas de demostración (solo local)
 
 Contraseña: `RabitDemo2026!`. Correos `@rabit.test`: `admin`, `cliente`, `cliente2`, `negocio`,
 `negocio2`, `repartidor`, `repartidor2`, `soporte`.
+
+## Primer administrador en producción
+
+Crea la cuenta desde RABIT Cliente y ejecuta una vez en el editor SQL de Supabase:
+
+```sql
+insert into public.user_roles (user_id, role_code)
+select id, 'admin' from public.users where email = 'CORREO_DEL_ADMINISTRADOR';
+```
+
+Los siguientes roles se otorgan desde RABIT Admin.
 
 ## Documentación
 

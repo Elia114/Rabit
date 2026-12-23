@@ -3,7 +3,7 @@
 Las apps usan `@rabit/api-client`, sobre la API de Supabase. Se necesita la clave pública y, salvo
 para el catálogo, una sesión iniciada. RLS filtra cada respuesta.
 
-## Disponible en la fase 0
+## Pedidos y administración (fase 0)
 
 | Función (`POST /rest/v1/rpc/...`) | Quién | Efecto |
 |---|---|---|
@@ -11,10 +11,25 @@ para el catálogo, una sesión iniciada. RLS filtra cada respuesta.
 | `confirm_delivery(p_order_id, p_code)` | Repartidor del pedido | Devuelve `delivered`, `invalid_code` o `locked` (5 intentos). |
 | `set_user_status(p_user, p_status)` | Admin | Activa o suspende una cuenta. |
 | `set_user_role(p_user, p_role, p_granted)` | Admin | Otorga o retira un rol. |
-| `review_account(p_kind, p_id, p_status)` | Admin | Aprueba o rechaza un `merchant` o `courier`. |
+| `review_account(p_kind, p_id, p_status, p_note?)` | Admin | Aprueba, rechaza o suspende un `merchant` o `courier`. Aprobar exige sus documentos obligatorios; rechazar o suspender, un motivo. |
+
+## Cuentas (fase 1)
+
+El registro, el ingreso y la recuperación usan Supabase Auth con códigos de 6 dígitos por correo.
+
+| Función | Quién | Efecto |
+|---|---|---|
+| `save_address(...)` | Cuenta activa | Crea o edita una dirección en el Perú y mantiene una sola principal. |
+| `delete_address(p_id)` | Dueño | Elimina la dirección. |
+| `register_merchant(...)` | Cuenta activa | Crea un negocio pendiente con su sucursal y la comisión inicial configurada. |
+| `register_courier(...)` | Cuenta activa | Crea o corrige una solicitud de repartidor aún no aprobada. |
+| `submit_courier_document(p_kind, p_path)` | Repartidor | Envía a revisión un archivo ya subido a `documents`. |
+| `submit_merchant_document(p_merchant_id, p_kind, p_path)` | Dueño del negocio | Igual, para un negocio. |
+| `review_document(p_kind, p_id, p_approved, p_reason?)` | Admin | Aprueba o rechaza un documento. |
+| `delete_account()` | Cuenta activa | Anonimiza los datos y bloquea el ingreso. Se niega con pedidos en curso, negocio propio o rol del equipo. |
 
 Lectura y escritura directa (`/rest/v1/<tabla>`) según RLS: catálogo público; cada negocio edita su
-catálogo; cada persona edita su perfil, direcciones y favoritos. Pedidos, pagos, comisiones y
+catálogo; cada persona edita su perfil y favoritos. Pedidos, pagos, comisiones y
 liquidaciones no aceptan escrituras directas.
 
 ### Errores
@@ -30,7 +45,6 @@ liquidaciones no aceptan escrituras directas.
 
 | Fase | Operaciones |
 |---|---|
-| 1 | Registrar negocio, registrar repartidor, eliminar cuenta |
 | 2 | Establecimientos cercanos, cotizar, aplicar cupón, crear pedido |
 | 3 | Ofertar, aceptar y rechazar reparto; ruta; notificaciones |
 | 4 | Iniciar pago, webhook firmado, reembolsar, conciliar |

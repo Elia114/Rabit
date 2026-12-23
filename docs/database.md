@@ -9,7 +9,7 @@ fuente de verdad; estos diagramas se generaron a partir de la base ya migrada.
 - Fechas en UTC (`timestamptz`); las apps las muestran en `America/Lima`.
 - `public` es accesible por la API con RLS. `private` contiene funciones internas y no se expone.
 - `public.users` extiende `auth.users`, donde Supabase guarda las credenciales.
-- Tablas sin relaciones: `platform_settings`, `order_status_transitions` y `audit_logs`.
+- Tablas sin relaciones: `platform_settings`, `order_status_transitions`, `audit_logs` y `file_deletions`.
 
 ## Diagrama entidad-relación
 
@@ -581,8 +581,9 @@ erDiagram
 | Estados válidos | trigger `guard_order_update` y tabla `order_status_transitions` |
 | Sucursal e inventario del mismo negocio | claves foráneas compuestas con `merchant_id` |
 
-Un usuario con pedidos no puede borrarse físicamente. La eliminación de cuenta (fase 1) anonimizará
-sus datos y conservará los registros contables.
+Un usuario con pedidos no puede borrarse físicamente. `delete_account()` anonimiza
+sus datos y conserva los registros contables. Sus archivos quedan anotados en `file_deletions`; falta
+la tarea del servidor que los borra de Storage.
 
 ## Copias de seguridad
 

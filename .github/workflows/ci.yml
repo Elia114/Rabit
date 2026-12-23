@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'fase-*']
   pull_request:
 permissions:
   contents: read
@@ -18,6 +18,16 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build:web
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,postgres-meta,supavisor,mailpit
+      - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,postgres-meta,supavisor
       - run: npm run test:integration
+      - name: Configurar las apps con el Supabase local
+        run: |
+          key=$(npx supabase status -o json | jq -r .PUBLISHABLE_KEY)
+          for prefix in EXPO NEXT; do
+            echo "${prefix}_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" >> "$GITHUB_ENV"
+            echo "${prefix}_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+          done
+      - run: npm run build:web
+      - run: npm run build:mobile-web
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

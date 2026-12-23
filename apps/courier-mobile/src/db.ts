@@ -1,7 +1,26 @@
-import { createRabitClient } from '@rabit/api-client';
+import * as SecureStore from 'expo-secure-store';
+import { AppState, Platform } from 'react-native';
+import { chunkedStorage, createRabitClient } from '@rabit/api-client';
 import { backend } from './config';
 
-/** La sesión persistente con almacenamiento seguro llega con la autenticación (fase 1). */
+const native = Platform.OS !== 'web';
+
+/** La sesión se guarda cifrada en el celular; en la vista previa web usa el navegador. */
 export const db = backend
-  ? createRabitClient(backend.url, backend.publishableKey, { auth: { persistSession: false } })
+  ? createRabitClient(backend.url, backend.publishableKey, {
+      auth: {
+        ...(native ? { storage: chunkedStorage(SecureStore) } : {}),
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+      },
+    })
   : null;
+
+// En segundo plano el sistema congela los temporizadores: se renueva solo con la app abierta.
+if (db && native) {
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active') void db.auth.startAutoRefresh();
+    else void db.auth.stopAutoRefresh();
+  });
+}
