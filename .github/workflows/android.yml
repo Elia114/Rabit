@@ -31,7 +31,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
       - run: npm ci
       - name: Generar el proyecto de Android
         working-directory: apps/${{ matrix.app }}
