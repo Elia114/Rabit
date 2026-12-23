@@ -66,3 +66,15 @@ Pendiente de esta fase:
 - [ ] Búsqueda y establecimientos cercanos
 - [ ] Carrito, cotización y cupones calculados en el servidor
 - [ ] Crear pedido en efectivo y recibirlo en Negocios en tiempo real
+
+## APK de demostración (23-12-2026)
+
+RABIT Cliente y RABIT Repartidor 0.1.0 para Android, con datos de ejemplo y sin servidor. Se compilan con
+`.github/workflows/android.yml` y están en la versión preliminar `demo-0.1.0`.
+
+Verificado en un emulador de Android 14: ambos se instalan, abren, inician sesión y muestran el perfil.
+
+Limitaciones:
+- No se han probado en un celular físico.
+- Nada se guarda y no se pueden hacer pedidos (fase 2).
+- Usan la firma de depuración: sirven para instalar a mano, no para Google Play.
