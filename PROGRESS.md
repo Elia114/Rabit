@@ -19,11 +19,11 @@ Verificado contra Supabase local (Auth, API, Storage y PostgreSQL 17 reales):
 | Compilación de Negocios y Admin | Correcta |
 | Paquete JavaScript de Cliente y Repartidor (Android, iOS y web) | Correcto |
 | Pantalla de Cliente en navegador con datos de la base | Correcta |
+| Integración continua en GitHub (tipos, pruebas y paneles web) | Correcta |
 
 Sin verificar:
 - [ ] Apps en un celular o emulador, y compilación de APK con EAS (requiere cuenta Expo)
 - [ ] Actualizaciones de Realtime en vivo; solo está configurada la publicación
-- [ ] Integración continua en GitHub
 - [ ] Supabase en la nube, Vercel, pagos, mapas, SMS y notificaciones
 
 Limitaciones actuales:
