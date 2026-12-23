@@ -8,6 +8,7 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
+          globalSetup: ['tests/integration/wait-for-mail.ts'],
           testTimeout: 20_000,
           hookTimeout: 30_000,
         },
