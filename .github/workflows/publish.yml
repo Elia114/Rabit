@@ -1,0 +1,28 @@
+# Rama temporal: publica como versión preliminar los APK ya compilados y probados.
+name: Publicar APK
+on:
+  push:
+    branches: [publicar-apk]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: '51455977696'
+      APPS: RABIT-Cliente
+      TAG: demo-0.1.0
+    steps:
+      - run: |
+          for app in $APPS; do
+            gh run download "$RUN" -n "$app" -D .
+            gh run download "$RUN" -n "prueba-$app" -D "prueba-$app"
+            zip -qr "prueba-$app.zip" "prueba-$app"
+          done
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease \
+            --target 6e6f927 --title 'RABIT 0.1.0 · Demostración para Android' \
+            --notes 'APK de demostración con datos de ejemplo. No usa un servidor ni guarda información.'
+          gh release upload "$TAG" *.apk prueba-*.zip --clobber
