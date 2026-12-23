@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { errorMessage } from '@rabit/api-client';
+import { errorMessage, mediaUrl } from '@rabit/api-client';
 import {
   MERCHANT_DOCUMENTS, REVIEW_STATUS_LABELS, VEHICLES, courierDocuments, type ReviewStatus,
 } from '@rabit/types';
@@ -23,6 +23,7 @@ type Application = {
   status: ReviewStatus;
   note: string | null;
   documents: Document[];
+  image: string | null;
 };
 
 const DOCUMENT_COLUMNS = 'id, kind, status, storage_path, rejection_reason';
@@ -41,7 +42,7 @@ export function Applications({ kind }: { kind: Kind }) {
       const { data, error } = await db
         .from('merchants')
         .select(
-          `id, name, status, review_note, categories(name),
+          `id, name, status, review_note, logo_path, categories(name),
            merchant_business_details(legal_name, ruc, contact_email, contact_phone),
            merchant_branches(address_line, district), merchant_documents(${DOCUMENT_COLUMNS})`,
         )
@@ -64,6 +65,7 @@ export function Applications({ kind }: { kind: Kind }) {
             status: m.status,
             note: m.review_note,
             documents: m.merchant_documents,
+            image: m.logo_path,
           };
         }),
       );
@@ -72,7 +74,7 @@ export function Applications({ kind }: { kind: Kind }) {
         .from('couriers')
         .select(
           `user_id, status, review_note, document_type, document_number, vehicle_type,
-           vehicle_plate, users(email, profiles(full_name, contact_phone)),
+           vehicle_plate, photo_path, users(email, profiles(full_name, contact_phone)),
            courier_documents!courier_documents_courier_id_fkey(${DOCUMENT_COLUMNS})`,
         )
         .eq('status', status)
@@ -91,6 +93,7 @@ export function Applications({ kind }: { kind: Kind }) {
           status: c.status,
           note: c.review_note,
           documents: c.courier_documents,
+          image: c.photo_path,
         })),
       );
     }
@@ -175,6 +178,13 @@ function ApplicationCard(props: { kind: Kind; item: Application; onChange: () =>
   return (
     <article className="rounded-2xl border border-border p-6">
       <div className="flex flex-wrap items-center gap-3">
+        {item.image && (
+          <img
+            src={mediaUrl(db, item.image)}
+            alt={kind === 'courier' ? 'Foto de perfil' : 'Logo'}
+            className="size-14 rounded-full bg-tint object-cover"
+          />
+        )}
         <h2 className="text-lg font-bold">{item.title}</h2>
         <ReviewBadge status={item.status} />
       </div>

@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { errorMessage, submitDocument } from '@rabit/api-client';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { errorMessage, mediaUrl, replaceImage, submitDocument } from '@rabit/api-client';
 import {
   REVIEW_STATUS_LABELS, VEHICLES, courierDocuments, isMotorVehicle, type ReviewStatus, type Vehicle,
 } from '@rabit/types';
@@ -9,10 +9,11 @@ import { colors, radius, space } from '@rabit/ui';
 import { useAuth } from '@rabit/ui/auth';
 import { Button, Choices, Field, LinkButton, Notice } from '@rabit/ui/native';
 import { courierSchema, fieldErrors } from '@rabit/validation';
+import { Payout } from '../payout';
 import { Screen } from '../screen';
 
 type Form = { documentType: 'DNI' | 'CE' | 'PASSPORT'; documentNumber: string; vehicle: Vehicle; plate: string };
-type Courier = Form & { status: ReviewStatus; note: string | null };
+type Courier = Form & { status: ReviewStatus; note: string | null; photo: string | null };
 type Document = { kind: string; status: ReviewStatus; reason: string | null };
 
 const STATUS_TEXT: Record<ReviewStatus, string> = {
@@ -40,7 +41,7 @@ export default function Profile() {
     const [profile, files] = await Promise.all([
       db
         .from('couriers')
-        .select('status, review_note, document_type, document_number, vehicle_type, vehicle_plate')
+        .select('status, review_note, document_type, document_number, vehicle_type, vehicle_plate, photo_path')
         .eq('user_id', userId)
         .maybeSingle(),
       db
@@ -59,7 +60,8 @@ export default function Profile() {
         plate: profile.data.vehicle_plate ?? '',
       };
       setForm(saved);
-      setCourier({ ...saved, status: profile.data.status, note: profile.data.review_note });
+      setCourier({ ...saved, status: profile.data.status, note: profile.data.review_note,
+        photo: profile.data.photo_path });
     }
     setDocuments(
       (files.data ?? []).map((d) => ({ kind: d.kind, status: d.status, reason: d.rejection_reason })),
@@ -88,18 +90,22 @@ export default function Profile() {
     await load();
   }
 
-  async function upload(kind: string) {
-    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.7 });
+  /** Elige una foto y la envía; `kind` identifica el botón que muestra el avance. */
+  async function pick(
+    kind: string,
+    options: ImagePicker.ImagePickerOptions,
+    send: (file: { body: ArrayBuffer; contentType: string }) => Promise<unknown>,
+  ) {
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: 'images', quality: 0.7, ...options,
+    });
     const asset = picked.assets?.[0];
     if (!asset) return;
     setUploading(kind);
     setMessage(null);
     try {
       const body = await (await fetch(asset.uri)).arrayBuffer();
-      await submitDocument(db, { kind: 'courier', ownerId: userId }, kind, {
-        body,
-        contentType: asset.mimeType ?? 'image/jpeg',
-      });
+      await send({ body, contentType: asset.mimeType ?? 'image/jpeg' });
       await load();
     } catch (error) {
       setMessage(errorMessage(error));
@@ -107,6 +113,19 @@ export default function Profile() {
       setUploading(null);
     }
   }
+
+  const uploadDocument = (kind: string) =>
+    pick(kind, {}, (file) => submitDocument(db, { kind: 'courier', ownerId: userId }, kind, file));
+
+  const uploadPhoto = () =>
+    pick('photo', { allowsEditing: true, aspect: [1, 1], quality: 0.5 }, (file) =>
+      replaceImage(
+        db,
+        { ownerId: userId, name: 'foto', previous: courier?.photo ?? null },
+        file,
+        (photo_path) => db.from('couriers').update({ photo_path }).eq('user_id', userId),
+      ),
+    );
 
   const canEdit = courier === null || ['pending', 'rejected'].includes(courier.status);
   return (
@@ -120,6 +139,28 @@ export default function Profile() {
           }
           text={`${STATUS_TEXT[courier.status]}${courier.note ? ` Motivo: ${courier.note}` : ''}`}
         />
+      )}
+
+      {courier && (
+        <View style={styles.photoRow}>
+          {courier.photo && (
+            <Image
+              accessibilityLabel="Tu foto de perfil"
+              source={{ uri: mediaUrl(db, courier.photo) }}
+              style={styles.photo}
+            />
+          )}
+          <LinkButton
+            label={
+              uploading === 'photo'
+                ? 'Subiendo…'
+                : courier.photo
+                  ? 'Cambiar foto de perfil'
+                  : 'Agregar foto de perfil'
+            }
+            onPress={() => void uploadPhoto()}
+          />
+        </View>
       )}
 
       {loaded && (courier === null || editing) && (
@@ -182,13 +223,14 @@ export default function Profile() {
                 {current?.status !== 'approved' && (
                   <LinkButton
                     label={uploading === kind ? 'Subiendo…' : current ? 'Subir otra foto' : 'Subir foto'}
-                    onPress={() => void upload(kind)}
+                    onPress={() => void uploadDocument(kind)}
                   />
                 )}
               </View>
             );
           })}
           {canEdit && <LinkButton label="Corregir mis datos" onPress={() => setEditing(true)} />}
+          <Payout courierId={userId} />
         </>
       )}
       <LinkButton label="Cerrar sesión" onPress={signOut} />
@@ -197,6 +239,8 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  photo: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.tint },
   muted: { color: colors.muted, fontSize: 15, lineHeight: 21 },
   section: { fontFamily: 'Inter_700Bold', fontSize: 18, color: colors.ink, marginTop: space.sm },
   card: {

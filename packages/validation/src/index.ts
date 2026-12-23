@@ -77,6 +77,36 @@ export const merchantSchema = z.object({
   lng: z.coerce.number('Ingresa la longitud').min(-81.4, 'Fuera del Perú').max(-68.6, 'Fuera del Perú'),
 });
 
+/** Cuenta donde RABIT paga al repartidor. Yape y Plin usan el celular; el banco, el CCI. */
+export const payoutSchema = z
+  .object({
+    kind: z.enum(['bank', 'yape', 'plin']),
+    bankName: z.string().trim().max(60),
+    accountNumber: z.string().transform((value) => value.replace(/[\s-]/g, '')),
+    holderName: z.string().trim().min(2, 'Ingresa el nombre del titular').max(120),
+  })
+  .transform((value, context) => {
+    if (value.kind === 'bank') {
+      if (!value.bankName) {
+        context.addIssue({ code: 'custom', path: ['bankName'], message: 'Ingresa el banco' });
+      }
+      if (!/^\d{20}$/.test(value.accountNumber)) {
+        context.addIssue({
+          code: 'custom', path: ['accountNumber'], message: 'El CCI tiene 20 dígitos',
+        });
+      }
+      return value;
+    }
+    const phone = peruvianMobile.safeParse(value.accountNumber);
+    if (!phone.success) {
+      context.addIssue({
+        code: 'custom', path: ['accountNumber'], message: 'Ingresa un celular peruano de 9 dígitos',
+      });
+      return value;
+    }
+    return { ...value, bankName: '', accountNumber: phone.data };
+  });
+
 /** Primer mensaje de error por campo, listo para mostrarse junto a cada entrada. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const result: Record<string, string> = {};

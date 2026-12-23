@@ -36,6 +36,8 @@ Completado:
 - [x] Registro, ingreso, verificación y recuperación de contraseña por código de correo
 - [x] Perfil, direcciones y eliminación de cuenta en Cliente
 - [x] Alta de repartidores y negocios con documentos privados
+- [x] Foto y cuenta de cobro del repartidor; logo, portada y horarios del negocio
+- [x] Borrado de los archivos de cuentas eliminadas (`purge-files`)
 - [x] Revisión de documentos, aprobación, roles y suspensión en Admin
 
 Verificado contra Supabase local:
@@ -43,8 +45,8 @@ Verificado contra Supabase local:
 | Comprobación | Resultado |
 |---|---|
 | Tipos de TypeScript | Sin errores |
-| Pruebas unitarias | 23 de 23 |
-| Pruebas de integración y permisos | 44 de 44 |
+| Pruebas unitarias | 24 de 24 |
+| Pruebas de integración y permisos | 49 de 49 |
 | Recorridos en navegador de las cuatro apps | 5 de 5 |
 | Paquete de Cliente (Android) y Repartidor (iOS) | Correcto |
 
@@ -56,12 +58,11 @@ Pendiente de esta fase:
 - [ ] Ingreso con Google: requiere credenciales de Google
 - [ ] Envío real de correos: requiere un servidor SMTP
 - [ ] Marcar la dirección en un mapa (fase 3); por ahora solo se usa el GPS
-- [ ] Borrar de Storage los archivos de cuentas eliminadas (quedan anotados en `file_deletions`)
-- [ ] Foto de perfil y medio de liquidación del repartidor
-- [ ] Horarios, logo, portada y más sucursales del negocio (se harán con el catálogo, fase 2)
+- [ ] Publicar `purge-files` y programar su llamada diaria: requiere el proyecto Supabase en la nube
+- [ ] Agregar más sucursales a un negocio (fase 2, con el catálogo)
 
 ## Siguiente: Fase 2 · Pedidos
-- [ ] Catálogo, inventario, horarios y sucursales en Negocios
+- [ ] Catálogo, inventario y sucursales en Negocios
 - [ ] Búsqueda y establecimientos cercanos
 - [ ] Carrito, cotización y cupones calculados en el servidor
 - [ ] Crear pedido en efectivo y recibirlo en Negocios en tiempo real

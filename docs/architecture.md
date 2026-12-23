@@ -72,7 +72,7 @@ RABIT/
 │   └── ui/                Colores y componentes móviles y web
 ├── supabase/
 │   ├── migrations/        Esquema, reglas y permisos
-│   ├── functions/         Edge Functions (desde la fase 3)
+│   ├── functions/         Edge Functions
 │   └── seed.sql           Datos ficticios para desarrollo
 ├── assets/                Logotipo, íconos e imágenes
 ├── tests/                 unit · integration · e2e

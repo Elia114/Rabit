@@ -125,3 +125,31 @@ export function ReviewBadge({ status }: { status: ReviewStatus }) {
     </span>
   );
 }
+
+/** Selector de archivo con el aspecto de un enlace. */
+export function FileButton(props: {
+  label: string;
+  accept: string;
+  disabled?: boolean;
+  onFile: (file: File) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 font-semibold text-primary-text focus-within:outline-2 focus-within:outline-ink hover:underline">
+      {props.children}
+      <input
+        type="file"
+        aria-label={props.label}
+        accept={props.accept}
+        className="sr-only"
+        disabled={props.disabled}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          // Permite elegir el mismo archivo otra vez después de un error.
+          event.target.value = '';
+          if (file) props.onFile(file);
+        }}
+      />
+    </label>
+  );
+}

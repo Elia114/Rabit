@@ -17,6 +17,8 @@ for (const url of [status.API_URL, status.DB_URL]) {
   }
 }
 
+export const apiUrl = status.API_URL;
+
 /** Conexión de superusuario: solo prepara y comprueba datos. */
 export const sql = new pg.Pool({ connectionString: status.DB_URL, max: 4 });
 

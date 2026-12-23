@@ -108,3 +108,35 @@ export async function submitDocument(
         });
   if (error) throw error;
 }
+
+/** Dirección pública de una foto o logotipo. */
+export function mediaUrl(db: RabitDatabase, path: string): string {
+  return db.storage.from('public-media').getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Sube una imagen pública, guarda su ruta con `save` y recién entonces borra la anterior.
+ * Si no se puede guardar, elimina la imagen nueva para no dejarla huérfana.
+ */
+export async function replaceImage(
+  db: RabitDatabase,
+  target: { ownerId: string; name: string; previous: string | null },
+  file: DocumentFile,
+  save: (path: string) => PromiseLike<{ error: unknown }>,
+): Promise<string> {
+  const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[
+    file.contentType
+  ];
+  if (!extension) throw new RabitApiError('Usa una imagen JPG, PNG o WebP', 'PT422');
+  const bucket = db.storage.from('public-media');
+  const path = `${target.ownerId}/${target.name}-${Date.now()}.${extension}`;
+  const upload = await bucket.upload(path, file.body, { contentType: file.contentType });
+  if (upload.error) throw upload.error;
+  const { error } = await save(path);
+  if (error) {
+    await bucket.remove([path]);
+    throw error;
+  }
+  if (target.previous) await bucket.remove([target.previous]);
+  return path;
+}

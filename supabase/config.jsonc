@@ -475,6 +475,13 @@
     // },
   },
 
+  "functions": {
+    // Se autentica con CRON_SECRET, no con la sesión de una persona.
+    "purge-files": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

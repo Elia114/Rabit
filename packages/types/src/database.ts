@@ -1217,6 +1217,12 @@ isOneToOne: false
 "save_address":
 { Args: { "p_district": string,"p_id"?: string,"p_is_default"?: boolean,"p_label": string,"p_lat": number,"p_line": string,"p_lng": number,"p_reference"?: string }; Returns: string
                            },
+"save_branch_hours":
+{ Args: { "p_branch_id": string,"p_hours": Json }; Returns: undefined
+                           },
+"save_courier_payout":
+{ Args: { "p_account_number": string,"p_bank_name"?: string,"p_holder_name": string,"p_kind": string }; Returns: undefined
+                           },
 "set_user_role":
 { Args: { "p_granted": boolean,"p_role": string,"p_user": string }; Returns: undefined
                            },

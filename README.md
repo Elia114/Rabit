@@ -14,6 +14,7 @@ Requisitos: Node.js 22.12 o superior y Docker Desktop en ejecución.
 
 ```bash
 npm install
+cp supabase/functions/.env.example supabase/functions/.env
 npm run db:start     # Supabase local; muestra la URL y la clave pública
 npm run db:reset     # Migraciones y datos de demostración
 ```
@@ -57,6 +58,15 @@ select id, 'admin' from public.users where email = 'CORREO_DEL_ADMINISTRADOR';
 ```
 
 Los siguientes roles se otorgan desde RABIT Admin.
+
+## Borrado de archivos en producción
+
+`purge-files` borra los archivos de las cuentas eliminadas. Al publicarla:
+
+1. `npx supabase secrets set CRON_SECRET=...` con un valor aleatorio de al menos 16 caracteres.
+2. `npx supabase functions deploy purge-files`
+3. Programa una llamada diaria: `POST /functions/v1/purge-files` con la cabecera `x-cron-secret`.
+   Si responde `"more": true`, quedan archivos y conviene repetirla.
 
 ## Documentación
 

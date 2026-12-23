@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chunkedStorage, createRabitClient, errorMessage } from '@rabit/api-client';
 import { NEXT_STATUS, ORDER_STATUSES, ORDER_STATUS_LABELS, formatPEN } from '@rabit/types';
 import { colors, contrastRatio, orderStatusTone } from '@rabit/ui';
-import { addressSchema, peruvianMobile, ruc, signUpSchema } from '@rabit/validation';
+import { addressSchema, payoutSchema, peruvianMobile, ruc, signUpSchema } from '@rabit/validation';
 
 describe('dinero', () => {
   it.each([
@@ -47,6 +47,18 @@ describe('validación', () => {
     const address = { label: 'Casa', line: 'Av. Demo 123', district: 'Lima' };
     expect(addressSchema.safeParse({ ...address, lat: -12.1, lng: -77 }).success).toBe(true);
     expect(addressSchema.safeParse({ ...address, lat: 40.4, lng: -3.7 }).success).toBe(false);
+  });
+});
+
+describe('cuenta de cobro', () => {
+  const base = { bankName: '', holderName: 'Ana Prueba' };
+  it('usa CCI para banco y celular para Yape o Plin', () => {
+    const bank = { ...base, kind: 'bank', bankName: 'BCP', accountNumber: '002-193-00123456789012' };
+    expect(payoutSchema.parse(bank).accountNumber).toBe('00219300123456789012');
+    expect(payoutSchema.safeParse({ ...bank, bankName: '' }).success).toBe(false);
+    expect(payoutSchema.parse({ ...base, kind: 'yape', accountNumber: '987 654 321' }).accountNumber)
+      .toBe('+51987654321');
+    expect(payoutSchema.safeParse({ ...base, kind: 'plin', accountNumber: '123' }).success).toBe(false);
   });
 });
 

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { mediaUrl } from '@rabit/api-client';
 import { colors, radius, space } from '@rabit/ui';
 import { useAuth } from '@rabit/ui/auth';
 import { Button, EmptyState } from '@rabit/ui/native';
 import { Screen } from '../screen';
 
-type Merchant = { id: string; name: string; description: string };
+type Merchant = { id: string; name: string; description: string; logo_path: string | null };
 type State =
   | { kind: 'loading' }
   | { kind: 'error' }
@@ -19,7 +20,7 @@ export default function Home() {
     setState({ kind: 'loading' });
     const { data, error } = await db
       .from('merchants')
-      .select('id, name, description')
+      .select('id, name, description, logo_path')
       .order('name')
       .limit(20);
     setState(error ? { kind: 'error' } : { kind: 'ready', merchants: data });
@@ -51,8 +52,17 @@ export default function Home() {
       {state.kind === 'ready' &&
         state.merchants.map((merchant) => (
           <View key={merchant.id} style={styles.card}>
-            <Text style={styles.cardTitle}>{merchant.name}</Text>
-            <Text style={styles.cardText}>{merchant.description}</Text>
+            {merchant.logo_path && (
+              <Image
+                accessibilityIgnoresInvertColors
+                source={{ uri: mediaUrl(db, merchant.logo_path) }}
+                style={styles.logo}
+              />
+            )}
+            <View style={styles.cardBody}>
+              <Text style={styles.cardTitle}>{merchant.name}</Text>
+              <Text style={styles.cardText}>{merchant.description}</Text>
+            </View>
           </View>
         ))}
     </Screen>
@@ -68,8 +78,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.lg,
     padding: space.md,
-    gap: space.xs,
+    gap: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
+  logo: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.tint },
+  cardBody: { flex: 1, gap: space.xs },
   cardTitle: { fontFamily: 'Inter_700Bold', fontSize: 16, color: colors.ink },
   cardText: { fontFamily: 'Inter_400Regular', fontSize: 14, color: colors.muted },
 });

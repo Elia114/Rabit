@@ -51,3 +51,14 @@ export const MERCHANT_DOCUMENTS: DocumentKind[] = [
   { kind: 'operating_license', label: 'Licencia de funcionamiento', required: false },
   { kind: 'health_certificate', label: 'Certificado sanitario', required: false },
 ];
+
+/** 0 = domingo, igual que en la base de datos; se muestra desde el lunes. */
+export const WEEKDAYS = [
+  { value: 1, label: 'Lunes' },
+  { value: 2, label: 'Martes' },
+  { value: 3, label: 'Miércoles' },
+  { value: 4, label: 'Jueves' },
+  { value: 5, label: 'Viernes' },
+  { value: 6, label: 'Sábado' },
+  { value: 0, label: 'Domingo' },
+] as const;

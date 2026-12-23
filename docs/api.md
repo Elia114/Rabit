@@ -25,8 +25,13 @@ El registro, el ingreso y la recuperación usan Supabase Auth con códigos de 6 
 | `register_courier(...)` | Cuenta activa | Crea o corrige una solicitud de repartidor aún no aprobada. |
 | `submit_courier_document(p_kind, p_path)` | Repartidor | Envía a revisión un archivo ya subido a `documents`. |
 | `submit_merchant_document(p_merchant_id, p_kind, p_path)` | Dueño del negocio | Igual, para un negocio. |
+| `save_courier_payout(p_kind, p_account_number, p_holder_name, p_bank_name?)` | Repartidor | Guarda su única cuenta de cobro: CCI, Yape o Plin. |
+| `save_branch_hours(p_branch_id, p_hours)` | Dueño, gerente o admin | Reemplaza el horario semanal completo de una sucursal. |
 | `review_document(p_kind, p_id, p_approved, p_reason?)` | Admin | Aprueba o rechaza un documento. |
 | `delete_account()` | Cuenta activa | Anonimiza los datos y bloquea el ingreso. Se niega con pedidos en curso, negocio propio o rol del equipo. |
+
+Edge Function `POST /functions/v1/purge-files`: borra los archivos de cuentas eliminadas. Requiere la
+cabecera `x-cron-secret`.
 
 Lectura y escritura directa (`/rest/v1/<tabla>`) según RLS: catálogo público; cada negocio edita su
 catálogo; cada persona edita su perfil y favoritos. Pedidos, pagos, comisiones y

@@ -15,6 +15,8 @@ export type Merchant = {
   name: string;
   status: ReviewStatus;
   review_note: string | null;
+  logo_path: string | null;
+  cover_path: string | null;
   member_role: 'owner' | 'manager' | 'staff';
 };
 
@@ -36,7 +38,7 @@ function Merchants() {
   const load = useCallback(async () => {
     const { data, error } = await db
       .from('merchant_members')
-      .select('member_role, merchants(id, name, status, review_note)')
+      .select('member_role, merchants(id, name, status, review_note, logo_path, cover_path)')
       .eq('user_id', userId)
       .order('created_at');
     if (error) return setMessage(errorMessage(error));
@@ -64,7 +66,7 @@ function Merchants() {
   return (
     <div className="space-y-6">
       {merchants.map((merchant) => (
-        <MerchantCard key={merchant.id} merchant={merchant} />
+        <MerchantCard key={merchant.id} merchant={merchant} onChange={load} />
       ))}
       <LinkButton onClick={() => setAdding(true)}>Registrar otro negocio</LinkButton>
     </div>

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { errorMessage, submitDocument } from '@rabit/api-client';
 import { MERCHANT_DOCUMENTS, REVIEW_STATUS_LABELS, type ReviewStatus } from '@rabit/types';
 import { useAuth } from '@rabit/ui/auth';
-import { Notice, ReviewBadge } from '@rabit/ui/web';
+import { FileButton, Notice, ReviewBadge } from '@rabit/ui/web';
+import { BranchHours } from './branch-hours';
+import { Images } from './images';
 import type { Merchant } from './merchant-panel';
 
 const STATUS_TEXT: Record<ReviewStatus, string> = {
@@ -14,7 +16,8 @@ const STATUS_TEXT: Record<ReviewStatus, string> = {
   suspended: 'Tu negocio está suspendido y no es visible.',
 };
 
-export function MerchantCard({ merchant }: { merchant: Merchant }) {
+export function MerchantCard(props: { merchant: Merchant; onChange: () => Promise<void> }) {
+  const { merchant, onChange } = props;
   return (
     <section className="rounded-2xl border border-border p-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -25,6 +28,12 @@ export function MerchantCard({ merchant }: { merchant: Merchant }) {
         {STATUS_TEXT[merchant.status]}
         {merchant.review_note && ` Motivo: ${merchant.review_note}`}
       </p>
+      {merchant.member_role !== 'staff' && (
+        <>
+          <Images merchant={merchant} onChange={onChange} />
+          <BranchHours merchantId={merchant.id} />
+        </>
+      )}
       {merchant.member_role === 'owner' && <Documents merchantId={merchant.id} />}
     </section>
   );
@@ -90,21 +99,14 @@ function Documents({ merchantId }: { merchantId: string }) {
                 </p>
               </div>
               {current?.status !== 'approved' && (
-                <label className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 font-semibold text-primary-text focus-within:outline-2 focus-within:outline-ink hover:underline">
+                <FileButton
+                  label={`Subir ${label}`}
+                  accept="image/jpeg,image/png,application/pdf"
+                  disabled={uploading !== null}
+                  onFile={(file) => void upload(kind, file)}
+                >
                   {uploading === kind ? 'Subiendo…' : current ? 'Reemplazar' : 'Subir archivo'}
-                  <input
-                    type="file"
-                    aria-label={`Subir ${label}`}
-                    accept="image/jpeg,image/png,application/pdf"
-                    className="sr-only"
-                    disabled={uploading !== null}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = '';
-                      if (file) void upload(kind, file);
-                    }}
-                  />
-                </label>
+                </FileButton>
               )}
             </li>
           );

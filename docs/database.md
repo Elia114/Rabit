@@ -582,8 +582,8 @@ erDiagram
 | Sucursal e inventario del mismo negocio | claves foráneas compuestas con `merchant_id` |
 
 Un usuario con pedidos no puede borrarse físicamente. `delete_account()` anonimiza
-sus datos y conserva los registros contables. Sus archivos quedan anotados en `file_deletions`; falta
-la tarea del servidor que los borra de Storage.
+sus datos y conserva los registros contables. Sus archivos quedan anotados en `file_deletions` y los
+borra la función `purge-files`.
 
 ## Copias de seguridad
 

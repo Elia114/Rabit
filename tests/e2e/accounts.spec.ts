@@ -121,6 +121,14 @@ test('negocio: registro, documentos y aprobación desde Admin', async ({ page, b
     await expect(page.getByRole('listitem').filter({ hasText: label })).toContainText('En revisión');
   }
 
+  await page.getByLabel('Subir logo').setInputFiles(photo);
+  await expect(page.getByAltText(`Logo de ${name}`)).toBeVisible();
+  await page.getByLabel('Lunes', { exact: true }).check();
+  await page.getByLabel('Lunes: cierra').fill('01:00');
+  await expect(page.getByText('Cierra al día siguiente')).toBeVisible();
+  await button(page, 'Guardar horario').click();
+  await expect(page.getByText('Guardamos el horario.')).toBeVisible();
+
   const admin = await openAdmin(browser);
   const card = admin.getByRole('article').filter({ hasText: name });
   const popup = admin.waitForEvent('popup');
@@ -136,6 +144,9 @@ test('negocio: registro, documentos y aprobación desde Admin', async ({ page, b
   await expect(card).toHaveCount(0);
   await page.reload();
   await expect(page.getByText('Tu negocio está aprobado y visible')).toBeVisible();
+  await expect(page.getByLabel('Lunes: cierra')).toHaveValue('01:00');
+  await page.goto(APPS.customer);
+  await expect(page.getByText(name)).toBeVisible();
 });
 
 test('repartidor: registro, documento rechazado, corrección y aprobación', async ({ page, browser }) => {
@@ -148,6 +159,21 @@ test('repartidor: registro, documento rechazado, corrección y aprobación', asy
   await page.getByRole('radio', { name: 'Bicicleta' }).click();
   await button(page, 'Guardar y continuar').click();
   await expect(page.getByText('Documento de identidad (frente)')).toBeVisible();
+
+  const chooser = page.waitForEvent('filechooser');
+  await button(page, 'Agregar foto de perfil').click();
+  await (await chooser).setFiles(photo);
+  await expect(page.getByLabel('Tu foto de perfil')).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Banco' }).click();
+  await page.getByLabel('Banco', { exact: true }).last().fill('BCP');
+  await page.getByLabel('CCI (20 dígitos)').fill('123');
+  await page.getByLabel('Titular de la cuenta').fill('Persona de Prueba');
+  await button(page, 'Guardar cuenta de cobro').click();
+  await expect(page.getByText('El CCI tiene 20 dígitos')).toBeVisible();
+  await page.getByLabel('CCI (20 dígitos)').fill('00219300123456789012');
+  await button(page, 'Guardar cuenta de cobro').click();
+  await expect(page.getByText('Guardamos tu cuenta de cobro.')).toBeVisible();
 
   const upload = async (index: number) => {
     const chooser = page.waitForEvent('filechooser');
